@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>GJ AI Media Office — V1.0</title>
+<style>
+:root{--bg:#07111f;--panel:#101e31;--panel2:#14263d;--gold:#e5bd67;--cyan:#6ed8e6;--text:#eef4fb;--muted:#9eb0c5;--line:#263b55}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#142c48 0,#07111f 55%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);background:#07111feF;position:sticky;top:0;z-index:5}
+.brand{font-weight:800;letter-spacing:.08em;font-size:14px}.brand span{color:var(--gold)}.status{font-size:11px;color:#a8e4c0;border:1px solid #2c6651;border-radius:20px;padding:5px 9px}
+main{max-width:1200px;margin:auto;padding:18px}.intro h1{font-size:clamp(24px,5vw,38px);margin:8px 0}.intro p{color:var(--muted);margin:0 0 18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.stat,.card{background:linear-gradient(145deg,#14263d,#0d1a2b);border:1px solid var(--line);border-radius:14px;padding:13px}.stat b{display:block;font-size:20px;color:var(--gold)}.stat small{color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:14px}.scene-wrap{background:#081523;border:1px solid var(--line);border-radius:16px;overflow:hidden;min-height:380px;position:relative}.scene-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}.scene-head strong{font-size:14px}.scene-head small{color:var(--muted)}
+#scene{width:100%;height:360px;display:block;touch-action:pan-y}.floorbar{display:flex;gap:7px;padding:10px;overflow:auto;border-top:1px solid var(--line)}button{font:inherit;cursor:pointer}.floorbtn,.action{background:#172b43;color:var(--text);border:1px solid #35506e;padding:9px 12px;border-radius:10px;white-space:nowrap}.floorbtn.active{background:#4b3a1c;border-color:var(--gold);color:#ffe5a7}
+.panel h2{font-size:17px;margin:0 0 10px}.muted{color:var(--muted);font-size:13px;line-height:1.5}.room-list{display:grid;gap:8px;margin-top:12px}.room{width:100%;text-align:left;background:#0b1929;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:11px}.room b{display:block;font-size:13px}.room small{color:var(--muted)}.room.selected{border-color:var(--gold);background:#292516}
+.detail{margin-top:12px;background:#091726;border:1px solid var(--line);border-radius:12px;padding:13px}.detail h3{margin:0 0 6px;color:var(--gold);font-size:16px}.detail p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.action.primary{background:linear-gradient(135deg,#8b6828,#d2a94e);color:#17120a;border:0;font-weight:700}
+.notice{margin-top:14px;padding:12px 14px;border-left:3px solid var(--cyan);background:#0d1e2e;border-radius:8px;color:#b9c9d9;font-size:12px;line-height:1.5}
+footer{padding:20px;text-align:center;color:#72859b;font-size:11px}
+@media(max-width:760px){main{padding:13px}.layout{grid-template-columns:1fr}.scene-wrap{min-height:340px}#scene{height:310px}.stats{gap:7px}.stat{padding:10px}.stat b{font-size:17px}}
+</style>
+</head>
+<body>
+<header><div class="brand">GJ <span>AI MEDIA OFFICE</span></div><div class="status">● DEMO V1.0</div></header>
+<main>
+<section class="intro">
+<h1>Virtual Company Workspace</h1>
+<p>Satu kantor digital untuk mengelola riset, kreativitas, produksi, dan distribusi konten.</p>
+</section>
+<section class="stats">
+<div class="stat"><b>3</b><small>Lantai virtual</small></div>
+<div class="stat"><b>12</b><small>Posisi karyawan AI</small></div>
+<div class="stat"><b>0</b><small>Tugas otomatis aktif</small></div>
+</section>
+<div class="layout">
+<section class="scene-wrap">
+<div class="scene-head"><strong>Gedung GJ — Tampilan 3D</strong><small>Geser untuk memutar</small></div>
+<canvas id="scene"></canvas>
+<div class="floorbar">
+<button class="floorbtn active" data-floor="1">Lantai 1</button>
+<button class="floorbtn" data-floor="2">Lantai 2</button>
+<button class="floorbtn" data-floor="3">Lantai 3</button>
+</div>
+</section>
+<aside class="card panel">
+<h2 id="floorTitle">Lantai 1 · Strategi & Riset</h2>
+<div class="muted" id="floorDesc">Pusat analisis pasar, tren, strategi konten, dan administrasi.</div>
+<div class="room-list" id="roomList"></div>
+<div class="detail" id="detail">
+<h3>Director Room</h3><p>Pusat kendali perusahaan. Di versi berikutnya, Anda dapat memberikan instruksi kepada AI Director dari ruangan ini.</p>
+</div>
+<div class="actions">
+<button class="action primary" id="commandBtn">Buka Pusat Perintah</button>
+<button class="action" id="resetBtn">Atur Ulang Tampilan</button>
+</div>
+</aside>
+</div>
+<div class="notice"><b>Status pembangunan:</b> Ini adalah prototipe antarmuka. Visual gedung dan navigasi ruangan sudah disiapkan; AI, penyimpanan cloud, login, serta publikasi media sosial belum dihubungkan. Jangan masukkan kata sandi atau API key ke versi demo ini.</div>
+</main>
+<footer>GJ AI MEDIA OFFICE · Build once, access anywhere · V1.0 Prototype</footer>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const canvas=document.querySelector('#scene');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x081523);
+const camera=new THREE.PerspectiveCamera(38,1,.1,100); camera.position.set(8,7,11); camera.lookAt(0,2.1,0);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false}); renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+scene.add(new THREE.HemisphereLight(0xc9e8ff,0x172236,2));
+const key=new THREE.DirectionalLight(0xffdf9a,2.2);key.position.set(5,9,6);scene.add(key);
+const building=new THREE.Group();scene.add(building);
+const floors=[
+ {name:'Lantai 1 · Strategi & Riset',desc:'Pusat analisis pasar, tren, strategi konten, dan administrasi.',rooms:[['Director Room','AI Director · pusat kendali perusahaan'],['Research Room','Market Researcher & Trend Analyst'],['Strategy Room','Content Strategist']]},
+ {name:'Lantai 2 · Creative & Production',desc:'Tempat ide dikembangkan menjadi naskah, desain, dan materi video.',rooms:[['Creative Room','Idea Creator'],['Script Room','Scriptwriter & Storyboard Artist'],['Production Room','Voice Director & Video Producer'],['Design Room','Visual Designer']]},
+ {name:'Lantai 3 · Distribution & Growth',desc:'Pusat publikasi, pemasaran, evaluasi, dan pertumbuhan media.',rooms:[['Distribution Room','Social Media Manager'],['Analytics Room','Data Analyst'],['Growth Room','Rencana pengembangan jaringan media']]}
+];
+const roomMeshes=[];
+const gold=0xcda451,blue=0x1d4968;
+for(let f=0;f<3;f++){
+ const y=f*2.25;
+ const slab=new THREE.Mesh(new THREE.BoxGeometry(6.4,.16,4.8),new THREE.MeshStandardMaterial({color:0x233a51,metalness:.35,roughness:.55}));
+ slab.position.set(0,y,0);building.add(slab);
+ // perimeter pillars
+ for(const x of [-3,3])for(const z of [-2.2,2.2]){
+  const p=new THREE.Mesh(new THREE.BoxGeometry(.13,1.95,.13),new THREE.MeshStandardMaterial({color:gold,metalness:.6,roughness:.3}));
+  p.position.set(x,y+1,z);building.add(p);
+ }
+ const count=floors[f].rooms.length;
+ for(let i=0;i<count;i++){
+  const x=-2.25+(i%2)*4.5, z=-1.15+Math.floor(i/2)*2.3;
+  const box=new THREE.Mesh(new THREE.BoxGeometry(1.75,1.25,1.55),new THREE.MeshStandardMaterial({color:blue,metalness:.25,roughness:.4,transparent:true,opacity:.92}));
+  box.position.set(x,y+.72,z);box.userData={floor:f+1,index:i};building.add(box);roomMeshes.push(box);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(1.82,.08,1.62),new THREE.MeshStandardMaterial({color:gold,metalness:.65,roughness:.25}));
+  roof.position.set(x,y+1.39,z);building.add(roof);
+ }
+}
+const base=new THREE.Mesh(new THREE.BoxGeometry(7,.12,5.4),new THREE.MeshStandardMaterial({color:0x10243a}));base.position.y=-.17;building.add(base);
+const grid=new THREE.GridHelper(18,18,0x25435b,0x172d43);grid.position.y=-.24;scene.add(grid);
+let dragging=false,lastX=0,lastY=0,rotY=-.35,rotX=-.15;
+canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!dragging)return;rotY+=(e.clientX-lastX)*.008;rotX+=(e.clientY-lastY)*.004;rotX=Math.max(-.5,Math.min(.3,rotX));lastX=e.clientX;lastY=e.clientY});
+canvas.addEventListener('pointerup',()=>dragging=false);
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);resize();
+function animate(){requestAnimationFrame(animate);building.rotation.y+=(rotY-building.rotation.y)*.08;building.rotation.x+=(rotX-building.rotation.x)*.08;renderer.render(scene,camera)}animate();
+let activeFloor=1,activeRoom=0;
+function renderRooms(){
+ const f=floors[activeFloor-1];document.querySelector('#floorTitle').textContent=f.name;document.querySelector('#floorDesc').textContent=f.desc;
+ const list=document.querySelector('#roomList');list.innerHTML='';
+ f.rooms.forEach((r,i)=>{const b=document.createElement('button');b.className='room'+(i===activeRoom?' selected':'');b.innerHTML='<b>'+r[0]+'</b><small>'+r[1]+'</small>';b.onclick=()=>selectRoom(i);list.appendChild(b)});
+ selectRoom(activeRoom,false);
+}
+function selectRoom(i,rerender=true){activeRoom=i;const f=floors[activeFloor-1],r=f.rooms[i];document.querySelector('#detail').innerHTML='<h3>'+r[0]+'</h3><p>'+r[1]+'. Area ini akan menjadi ruang kerja dengan daftar karyawan, tugas, dan hasil pekerjaan pada tahap pengembangan berikutnya.</p>';if(rerender){document.querySelectorAll('.room').forEach((el,n)=>el.classList.toggle('selected',n===i))}}
+document.querySelectorAll('.floorbtn').forEach(b=>b.onclick=()=>{activeFloor=Number(b.dataset.floor);activeRoom=0;document.querySelectorAll('.floorbtn').forEach(x=>x.classList.toggle('active',x===b));renderRooms()});
+document.querySelector('#resetBtn').onclick=()=>{rotY=-.35;rotX=-.15;camera.position.set(8,7,11);camera.lookAt(0,2.1,0)};
+document.querySelector('#commandBtn').onclick=()=>alert('Pusat Perintah AI akan diaktifkan pada fase integrasi AI. Untuk sekarang, prototipe ini berfokus pada struktur kantor dan navigasi.');
+renderRooms();
+</script>
+</body></html>
