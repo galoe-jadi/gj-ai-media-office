@@ -16,7 +16,7 @@ input,select,textarea{width:100%;background:#091827;color:var(--txt);border:1px 
 </style></head>
 <body>
 <header><div><div class="brand">GJ <span>AI MEDIA OFFICE</span></div><div class="muted small">Virtual AI Company • Employee Workspace</div></div><div class="badge">VERSION 1.2</div></header>
-<nav><button class="active" data-view="building">Gedung 3D</button><button data-view="employees">Karyawan AI</button><button data-view="assign">Beri Tugas</button><button data-view="monitor">Monitoring</button><button data-view="history">Riwayat</button></nav>
+<nav><button class="active" data-view="building">Gedung 3D</button><button data-view="employees">Karyawan AI</button><button data-view="assign">Beri Tugas</button><button data-view="monitor">Monitoring</button><button data-view="aiwork">AI Workspace</button><button data-view="history">Riwayat</button></nav>
 <main>
 <section id="building" class="view show">
 <div class="row between"><div><h2>Gedung Operasional GJ</h2><div class="muted small">Pilih lantai untuk melihat divisi dan ruang kerja.</div></div><span class="tag">3 Lantai • 12 Karyawan</span></div>
@@ -26,6 +26,17 @@ input,select,textarea{width:100%;background:#091827;color:var(--txt);border:1px 
 <section id="employees" class="view"><h2>Direktori Karyawan AI</h2><p class="muted">Pilih kartu untuk melihat profil, keahlian, tanggung jawab, hasil kerja, dan ruang kerja.</p><div class="grid" id="employeeGrid"></div><div id="profile" style="margin-top:14px"></div></section>
 <section id="assign" class="view"><h2>Penugasan Karyawan</h2><div class="two"><div class="card"><label>Karyawan penerima</label><select id="assignee"></select><label>Judul tugas</label><input id="taskTitle" placeholder="Contoh: Riset ide konten kuliner Jambi"><label>Instruksi tugas</label><textarea id="taskDesc" placeholder="Jelaskan pekerjaan dan hasil yang diharapkan..."></textarea><label>Prioritas</label><select id="priority"><option>Normal</option><option>Tinggi</option><option>Urgent</option></select><button class="primary" onclick="addTask()">Kirim Tugas</button><div id="assignMsg" class="small muted"></div></div><div class="card"><h3>Alur penugasan</h3><p class="muted">1. Pilih karyawan sesuai keahlian.</p><p class="muted">2. Isi judul dan instruksi tugas.</p><p class="muted">3. Tugas muncul pada papan monitoring.</p><p class="muted">4. Perbarui status secara manual sampai selesai.</p><p class="small muted">Catatan: pada V1.2, karyawan merupakan workspace terstruktur. Eksekusi AI otomatis belum dihubungkan.</p></div></div></section>
 <section id="monitor" class="view"><h2>Papan Monitoring Pekerjaan</h2><div class="statgrid"><div class="stat"><b id="allCount">0</b><span class="small muted">Total tugas</span></div><div class="stat"><b id="waitCount">0</b><span class="small muted">Menunggu</span></div><div class="stat"><b id="doneCount">0</b><span class="small muted">Selesai</span></div></div><div id="taskBoard"></div></section>
+<section id="aiwork" class="view">
+<h2>AI Employee Workspace</h2>
+<p class="muted">Siapkan instruksi sesuai keahlian karyawan, jalankan melalui layanan AI pilihan Anda, lalu simpan hasilnya di kantor virtual.</p>
+<div class="two">
+<div class="card"><label>Pilih tugas</label><select id="aiTaskSelect"></select><div id="aiTaskInfo" class="small muted">Pilih tugas yang tersedia.</div>
+<div class="row" style="margin:12px 0"><button class="primary" onclick="makeAIPrompt()">Buat Prompt</button><button onclick="copyAIPrompt()">Salin Prompt</button></div>
+<label>Prompt karyawan</label><textarea id="aiPrompt" style="min-height:210px" placeholder="Prompt khusus akan muncul di sini..."></textarea>
+<p class="small muted">Salin prompt ke ChatGPT atau layanan AI pilihan Anda. Koneksi model AI langsung belum diaktifkan.</p></div>
+<div class="card"><label>Tempelkan hasil dari AI</label><textarea id="aiOutput" style="min-height:260px" placeholder="Tempel hasil pekerjaan AI di sini..."></textarea><button class="primary" onclick="saveAIOutput()">Simpan Hasil Pekerjaan</button><div id="aiSaveMsg" class="small muted"></div></div>
+</div><h3>Arsip hasil pekerjaan</h3><div id="aiOutputHistory"></div>
+</section>
 <section id="history" class="view"><div class="row between"><div><h2>Riwayat Tugas</h2><div class="muted small">Catatan pembuatan, perubahan status, dan penghapusan tugas.</div></div><button onclick="exportData()">Ekspor JSON</button></div><div id="historyBoard"></div></section>
 </main><footer>GJ AI MEDIA OFFICE V1.2 • Data tugas tersimpan pada browser/perangkat ini.</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -46,9 +57,9 @@ const staff=[
 ];
 const floorRooms={1:['Director Room','Research Room','Strategy Room'],2:['Creative Room','Script Room','Production Room','Design Room'],3:['Distribution Room','Analytics Room','Growth Room']};
 const $=id=>document.getElementById(id);
-let tasks=JSON.parse(localStorage.getItem('gj_v12_tasks')||'[]'),history=JSON.parse(localStorage.getItem('gj_v12_history')||'[]'),currentFloor=1;
-function persist(){localStorage.setItem('gj_v12_tasks',JSON.stringify(tasks));localStorage.setItem('gj_v12_history',JSON.stringify(history))}
-function go(view){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('show',x.id===view));document.querySelectorAll('nav [data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===view));if(view==='monitor')renderTasks();if(view==='history')renderHistory()}
+let tasks=JSON.parse(localStorage.getItem('gj_v12_tasks')||'[]'),history=JSON.parse(localStorage.getItem('gj_v12_history')||'[]'),aiOutputs=JSON.parse(localStorage.getItem('gj_v13_outputs')||'[]'),currentFloor=1;
+function persist(){localStorage.setItem('gj_v12_tasks',JSON.stringify(tasks));localStorage.setItem('gj_v12_history',JSON.stringify(history));localStorage.setItem('gj_v13_outputs',JSON.stringify(aiOutputs))}
+function go(view){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('show',x.id===view));document.querySelectorAll('nav [data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===view));if(view==='monitor')renderTasks();if(view==='history')renderHistory();if(view==='aiwork')renderAIWorkspace()}
 document.querySelectorAll('nav [data-view]').forEach(x=>x.onclick=()=>go(x.dataset.view));
 function renderStaff(){$('employeeGrid').innerHTML=staff.map((s,i)=>`<div class="card employee" onclick="profile(${i})"><div class="avatar">${s.icon}</div><h3>${i+1}. ${s.name}</h3><div class="muted small">${s.role}</div><span class="tag">Lantai ${s.floor} • ${s.room}</span></div>`).join('');$('assignee').innerHTML=staff.map((s,i)=>`<option value="${i}">${s.name} — ${s.role}</option>`).join('')}
 function profile(i){let s=staff[i];$('profile').innerHTML=`<div class="card"><div class="row"><span class="avatar">${s.icon}</span><div><h2>${s.name}</h2><div class="muted">${s.role}</div></div></div><p><b>Ruang kerja:</b> Lantai ${s.floor} — ${s.room}</p><p><b>Tanggung jawab</b><br>${s.duty}</p><p><b>Keahlian</b><br>${s.skills}</p><p><b>Hasil kerja yang diharapkan</b><br>${s.output}</p><button class="primary" onclick="go('assign');$('assignee').value='${i}'">Tugaskan karyawan ini</button></div>`}
@@ -57,13 +68,41 @@ function changeStatus(id,status){let t=tasks.find(x=>x.id===id);if(!t)return;t.s
 function cardTask(t){return `<div class="card task ${t.status==='Selesai'?'done':''}"><div class="row between"><b>${t.title}</b><span class="tag">${t.priority}</span></div><div class="small muted">${staff[t.employee].name} • Dibuat ${t.created}</div><p>${t.desc}</p><div class="row"><span class="tag">${t.status}</span><select style="max-width:175px;margin:0" onchange="changeStatus(${t.id},this.value)">${['Menunggu','Dikerjakan','Perlu Review','Selesai'].map(v=>`<option ${t.status===v?'selected':''}>${v}</option>`).join('')}</select><button onclick="removeTask(${t.id})">Hapus</button></div></div>`}
 function renderTasks(){$('allCount').textContent=tasks.length;$('waitCount').textContent=tasks.filter(t=>t.status==='Menunggu').length;$('doneCount').textContent=tasks.filter(t=>t.status==='Selesai').length;$('taskBoard').innerHTML=tasks.length?tasks.map(cardTask).join(''):'<div class="empty">Belum ada tugas. Silakan buat tugas pertama.</div>'}
 function removeTask(id){let t=tasks.find(x=>x.id===id);if(!t)return;history.unshift({time:new Date().toLocaleString('id-ID'),title:t.title,employee:staff[t.employee].name,event:'Tugas dihapus',status:t.status});tasks=tasks.filter(x=>x.id!==id);persist();renderTasks()}
+
+function renderAIWorkspace(){
+ const sel=$('aiTaskSelect'),old=sel.value;
+ sel.innerHTML=tasks.length?tasks.map(t=>`<option value="${t.id}">${t.title} — ${staff[t.employee].name} [${t.status}]</option>`).join(''):'<option value="">Belum ada tugas</option>';
+ if(tasks.some(t=>String(t.id)===old))sel.value=old;
+ showAITaskInfo();renderAIOutputs();sel.onchange=showAITaskInfo;
+}
+function showAITaskInfo(){const t=tasks.find(x=>String(x.id)===$('aiTaskSelect').value);$('aiTaskInfo').textContent=t?`${staff[t.employee].name} • ${staff[t.employee].role} • Status: ${t.status}`:'Buat tugas terlebih dahulu melalui menu Beri Tugas.'}
+function makeAIPrompt(){
+ const t=tasks.find(x=>String(x.id)===$('aiTaskSelect').value);
+ if(!t){$('aiPrompt').value='Belum ada tugas untuk diproses.';return}
+ const s=staff[t.employee];
+ $('aiPrompt').value=`Anda bertindak sebagai ${s.name} (${s.role}) di GJ AI MEDIA OFFICE.\\n\\nTANGGUNG JAWAB: ${s.duty}\\nKEAHLIAN: ${s.skills}\\nHASIL KERJA: ${s.output}\\n\\nTUGAS: ${t.title}\\nINSTRUKSI DIREKTUR: ${t.desc}\\nPRIORITAS: ${t.priority}\\n\\nPETUNJUK: Kerjakan sesuai peran. Berikan hasil konkret, terstruktur, dan siap ditinjau. Jangan mengarang fakta; nyatakan asumsi bila informasi kurang. Gunakan bahasa Indonesia yang jelas. Akhiri dengan ringkasan dan langkah berikutnya.`;
+}
+async function copyAIPrompt(){
+ if(!$('aiPrompt').value)makeAIPrompt();
+ try{await navigator.clipboard.writeText($('aiPrompt').value);$('aiSaveMsg').textContent='Prompt berhasil disalin.'}
+ catch(e){$('aiPrompt').select();document.execCommand('copy');$('aiSaveMsg').textContent='Pilih teks lalu Salin jika clipboard tidak otomatis.'}
+}
+function saveAIOutput(){
+ const t=tasks.find(x=>String(x.id)===$('aiTaskSelect').value),out=$('aiOutput').value.trim();
+ if(!t||!out){$('aiSaveMsg').textContent='Pilih tugas dan tempelkan hasil AI terlebih dahulu.';return}
+ const rec={id:Date.now(),title:t.title,employee:staff[t.employee].name,output:out,time:new Date().toLocaleString('id-ID')};
+ aiOutputs.unshift(rec);history.unshift({time:rec.time,title:t.title,employee:rec.employee,event:'Hasil AI disimpan',status:t.status});persist();
+ $('aiOutput').value='';$('aiSaveMsg').textContent='Hasil pekerjaan berhasil disimpan.';renderAIOutputs();renderHistory();
+}
+function escHTML(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderAIOutputs(){$('aiOutputHistory').innerHTML=aiOutputs.length?aiOutputs.map(o=>`<div class="card"><div class="row between"><b>${escHTML(o.title)}</b><span class="tag">${escHTML(o.employee)}</span></div><div class="small muted">${o.time}</div><p style="white-space:pre-wrap;line-height:1.5">${escHTML(o.output)}</p></div>`).join(''):'<div class="empty">Belum ada hasil pekerjaan yang disimpan.</div>'}
 function renderHistory(){$('historyBoard').innerHTML=history.length?history.map(h=>`<div class="card task"><b>${h.event}</b><div>${h.title}</div><div class="small muted">${h.employee} • ${h.time} • ${h.status}</div></div>`).join(''):'<div class="empty">Belum ada riwayat tugas.</div>'}
 function exportData(){let blob=new Blob([JSON.stringify({tasks,history},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gj-ai-media-office-data.json';a.click();URL.revokeObjectURL(a.href)}
 function saveCommand(){let v=$('command').value.trim();if(!v)return;localStorage.setItem('gj_director_command',v);$('commandMsg').textContent=' Instruksi tersimpan.'}
 function renderRooms(){ $('rooms').innerHTML=floorRooms[currentFloor].map(r=>`<div class="card"><b>${r}</b><div class="muted small">Divisi lantai ${currentFloor}</div><button style="margin-top:10px" onclick="roomDetail('${r}')">Buka ruang kerja</button></div>`).join('')}
 function roomDetail(r){let found=staff.map((s,i)=>({s,i})).filter(x=>x.s.room===r);$('rooms').innerHTML=`<div class="card"><h3>${r}</h3><div class="muted small">${found.length?found.map(x=>x.s.name).join(' • '):'Ruang pengembangan divisi'}</div><div class="row" style="margin-top:12px"><button onclick="renderRooms()">Kembali</button>${found.map(x=>`<button onclick="go('employees');profile(${x.i})">${x.s.name}</button>`).join('')}</div></div>`}
 document.querySelectorAll('[data-floor]').forEach(b=>b.onclick=()=>{currentFloor=+b.dataset.floor;document.querySelectorAll('[data-floor]').forEach(x=>x.classList.toggle('active',x===b));renderRooms()});
-renderStaff();renderRooms();renderTasks();renderHistory();
+renderStaff();renderRooms();renderTasks();renderHistory();renderAIWorkspace();
 function init3D(){let el=$('scene');if(!window.THREE){el.innerHTML='<div class="empty">Koneksi internet diperlukan untuk memuat tampilan 3D.</div>';return}let scene=new THREE.Scene();scene.background=new THREE.Color(0x091827);let camera=new THREE.PerspectiveCamera(43,el.clientWidth/el.clientHeight,.1,100);camera.position.set(8,7,10);camera.lookAt(0,2.8,0);let renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(el.clientWidth,el.clientHeight);el.appendChild(renderer.domElement);scene.add(new THREE.HemisphereLight(0xffffff,0x26364a,1.8));let light=new THREE.DirectionalLight(0xffd78a,2);light.position.set(5,10,5);scene.add(light);let building=new THREE.Group();scene.add(building);for(let f=0;f<3;f++){let y=f*2.1;let slab=new THREE.Mesh(new THREE.BoxGeometry(5.6,.16,4.2),new THREE.MeshStandardMaterial({color:[0x29415b,0x34506c,0x405b76][f],metalness:.25,roughness:.6}));slab.position.y=y;building.add(slab);for(let x=-2;x<=2;x+=2){let pillar=new THREE.Mesh(new THREE.BoxGeometry(.82,1.55,.82),new THREE.MeshStandardMaterial({color:0x172c43,metalness:.2}));pillar.position.set(x,y+.85,0);building.add(pillar);let cap=new THREE.Mesh(new THREE.BoxGeometry(.9,.07,.9),new THREE.MeshStandardMaterial({color:0xe9bd62,metalness:.5}));cap.position.set(x,y+1.65,0);building.add(cap)}}let roof=new THREE.Mesh(new THREE.BoxGeometry(5.9,.2,4.5),new THREE.MeshStandardMaterial({color:0xe9bd62,metalness:.55}));roof.position.y=6.35;building.add(roof);function animate(){requestAnimationFrame(animate);building.rotation.y+=.002;renderer.render(scene,camera)}animate();window.addEventListener('resize',()=>{if(!renderer)return;camera.aspect=el.clientWidth/el.clientHeight;camera.updateProjectionMatrix();renderer.setSize(el.clientWidth,el.clientHeight)})}
 init3D();
 </script></body></html>
